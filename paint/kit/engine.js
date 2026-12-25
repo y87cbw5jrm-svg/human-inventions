@@ -180,6 +180,7 @@ function sm(p, closed = true, t = .5) { // smooth curve through points
 }
 function hullPts(cs) { const pts = []; cs.forEach(([x, y, r]) => { const n = r > 40 ? 40 : 26; for (let i = 0; i < n; i++) pts.push([x + Math.cos(i / n * TAU) * r, y + Math.sin(i / n * TAU) * r]); }); pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = []; for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } up.pop(); lo.pop(); return lo.concat(up); }
 const hull = cs => po(hullPts(cs)); // the skin stretched round some circles [x, y, r]
+const spiral = (x, y, r, n = 2.6, a0 = 0, d = 1) => { const p = []; for (let i = 0; i <= n * 22; i++) { const t = i / (n * 22), a = a0 + d * t * n * TAU; p.push([x + Math.cos(a) * r * t, y + Math.sin(a) * r * t]); } return po(p, true); }; // a carved spiral, for L()
 const cap = (a, b, ra, rb = ra) => hull([[a[0], a[1], ra], [b[0], b[1], rb]]); // a limb: tapered capsule from a to b
 
 /* bounding box of a path string (control points are close enough) */

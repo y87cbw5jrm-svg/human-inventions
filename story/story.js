@@ -1,6 +1,7 @@
 /* Human Inventions: the story. A picture-book encyclopedia that turns the dataset into pages in time order.
    Pages: cover, contents, nine chapter openers, one page per invention, discovery, human milestone and
-   lost-know-how episode, and an ending. Pictures come from art.js; text comes from text/<level>-*.js.
+   lost-know-how episode, and an ending. Text comes from text/<level>-*.js. The 8 to 12 book is illustrated with
+   paintings (pictures/), the adult book with photographs (photos/), and the 4 to 7 book with drawings (art.js).
 
    Three reading levels share every page:
      little  ages 4 to 7, read aloud          story/little/
@@ -13,6 +14,8 @@
   var D = window.INVENTIONS, ART = window.ART || { get: function () { return null; } };
   // adult pages can show a photograph of a real object instead of the drawing (photos/photos.js)
   var PHOTOS = window.PHOTOS || {};
+  // the 8 to 12 book is illustrated with paintings (pictures/pictures.js: page id → what the picture shows)
+  var PICTURES = window.PICTURES || {};
   var NOW = D.now;
   var LEVEL = window.LEVEL || 'kids', ROOT = window.STORY_ROOT || '';
   var HOME = window.STORY_HOME != null ? window.STORY_HOME : ROOT + '../';
@@ -209,11 +212,17 @@
     return '<svg class="art" viewBox="0 0 120 120" aria-hidden="true">' + inner + '</svg>';
   }
 
-  // the picture panel: a credited photograph on adult pages where one exists, otherwise the drawing
-  function plate(id, pill, fallback) {
-    var ph = LEVEL === 'adults' && PHOTOS[id];
+  function paintingUrl(id) { return ROOT + 'pictures/' + id + '.webp'; }
+
+  // the picture panel: a painting in the 8 to 12 book, a credited photograph on adult pages where one exists,
+  // otherwise the drawing
+  function plate(id, pill, fallback, colour) {
+    var ph = LEVEL === 'adults' && PHOTOS[id], pic = LEVEL === 'kids' && PICTURES[id];
     var when = pill ? '<div class="when"><span class="pill">' + esc(pill) + '</span></div>' : '';
-    if (!ph) return '<div class="plate">' + art(id, fallback) + when + '</div>';
+    var c = colour ? ' style="--c:' + colour + '"' : '';
+    if (pic) return '<figure class="painting"' + c + '><div class="canvas"><img src="' + paintingUrl(id) + '" width="1200" height="1200" alt="Picture: ' + esc(nameOf(BYID[id])) + '" decoding="async">' + when + '</div>' +
+      '<figcaption>' + esc(pic) + '</figcaption></figure>';
+    if (!ph) return '<div class="plate"' + c + '>' + art(id, fallback) + when + '</div>';
     return '<figure class="photo"><div class="frame"><img src="' + ROOT + 'photos/' + ph.file + '" width="' + ph.w + '" height="' + ph.h + '" alt="' + esc(ph.alt || ph.caption) + '" decoding="async"></div>' +
       '<figcaption>' + esc(ph.caption) + '<span class="credit">' + esc(ph.credit) + ' · <a href="' + ph.licenseUrl + '" rel="license">' + esc(ph.license) + '</a> · <a href="' + ph.source + '">source</a></span></figcaption></figure>';
   }
@@ -258,7 +267,9 @@
     var saved = load();
     var cont = saved && BYID[saved] && BYID[saved].index > 1 ? BYID[saved] : null;
     return '<section class="cover">' +
-      '<svg class="logo" viewBox="0 0 1000 859" aria-hidden="true"><use href="#brand-mark"/></svg>' +
+      (LEVEL === 'kids' && PICTURES.cover
+        ? '<img class="front" src="' + paintingUrl('cover') + '" width="1200" height="1200" alt="' + esc(PICTURES.cover) + '" decoding="async">'
+        : '<svg class="logo" viewBox="0 0 1000 859" aria-hidden="true"><use href="#brand-mark"/></svg>') +
       '<div><p class="chapno">' + L.name + '</p><h1 tabindex="-1">Human Inventions</h1>' +
       '<p class="sub">' + L.sub + '</p>' +
       '<div class="btns">' +
@@ -277,7 +288,9 @@
     return '<section class="toc"><h1 tabindex="-1">Contents</h1>' +
       '<p class="years">' + L.contents + '</p>' +
       '<div class="grid">' + CHAPTERS.map(function (c) {
-        return '<div class="card"><p class="chapno">Chapter ' + c.n + '</p><h2><a href="#chapter-' + c.n + '">' + esc(c.title) + '</a></h2>' +
+        var pic = LEVEL === 'kids' && PICTURES['chapter-' + c.n], aim = { 4: 45, 8: 22, 9: 8 }[c.n]; // which part of the painting the wide card shows
+        return '<div class="card">' + (pic ? '<a class="pic" href="#chapter-' + c.n + '" tabindex="-1" aria-hidden="true"><img src="' + paintingUrl('chapter-' + c.n) + '" width="1200" height="1200" alt="" loading="lazy" decoding="async"' + (aim ? ' style="object-position:50% ' + aim + '%"' : '') + '></a>' : '') +
+          '<p class="chapno">Chapter ' + c.n + '</p><h2><a href="#chapter-' + c.n + '">' + esc(c.title) + '</a></h2>' +
           '<p class="years">' + esc(span(c)) + '</p>' + listOf(c.items) + '</div>';
       }).join('') + '</div></section>';
   }
@@ -285,7 +298,7 @@
   function renderChapter(c) {
     var t = TEXT['chapter-' + c.n] || {};
     return '<section class="spread chap">' +
-      '<div class="plate" style="--c:var(--c-' + c.color + ')">' + art('chapter-' + c.n) + '</div>' +
+      plate('chapter-' + c.n, '', '', 'var(--c-' + c.color + ')') +
       '<div><p class="chapno">Chapter ' + c.n + '</p><h1 tabindex="-1">' + esc(c.title) + '</h1>' +
       '<p class="years">' + esc(span(c)) + '</p>' +
       '<div class="story">' + paras(t) + '</div>' + boxes(t) + sources(t) +
@@ -352,7 +365,7 @@
   function renderEnd() {
     var t = TEXT['the-end'] || {};
     return '<section class="spread endpage" style="--c:var(--c-ideas)">' +
-      '<div class="plate">' + art('the-end') + '</div>' +
+      plate('the-end') +
       '<div><p class="chapno">The end, for now</p><h1 tabindex="-1">' + esc(nameOf(BYID['the-end'])) + '</h1>' +
       '<div class="story">' + paras(t) + '</div>' + boxes(t) + sources(t) +
       '<div class="btns"><a class="btn main" href="#start">Back to the cover</a><a class="btn" href="#contents">Contents</a></div>' +
@@ -381,6 +394,14 @@
     pager.querySelector('.next').onclick = function () { go(1); };
   }
 
+  // fetch the next painting once this one is in, so that pages turn without a wait
+  function fetchNext(p) {
+    var q = p.type === 'cover' ? BYID['chapter-1'] : PAGES[p.index + 1], img = book.querySelector('img');
+    if (LEVEL !== 'kids' || !q || !PICTURES[q.id]) return;
+    var go = function () { if (current === p) new Image().src = paintingUrl(q.id); };
+    if (img && !img.complete) img.addEventListener('load', go, { once: true }); else go();
+  }
+
   var current = null;
   function render(first) {
     var id = decodeURIComponent(location.hash.slice(1)) || 'start';
@@ -396,7 +417,7 @@
     else html = renderTech(p);
     book.innerHTML = html;
     book.classList.remove('turn'); void book.offsetWidth; if (!first) book.classList.add('turn');
-    renderRibbon(p); renderPager(p); renderLevels(p);
+    renderRibbon(p); renderPager(p); renderLevels(p); fetchNext(p);
     var ch = p.chapter;
     whereEl.textContent = ch ? 'Chapter ' + ch.n + ' · ' + ch.title : '';
     document.title = (p.type === 'cover' ? '' : nameOf(p) + ' · ') + 'Human Inventions: the story' + (LEVEL === 'kids' ? '' : ' (' + L.name.replace(/^For a/, 'a') + ')');

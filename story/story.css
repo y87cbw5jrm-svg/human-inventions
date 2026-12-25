@@ -1,6 +1,6 @@
 /* VOICE   a learning book for children aged 8 to 12: warm, clear and curious, never babyish
    IDEA    a picture-book encyclopedia: every spread is one invention, and the pages turn in time order
-   PICTURE a drawn illustration on a soft colour plate in the invention's category colour
+   PICTURE a full painting of the moment (8 to 12), or a drawing on a soft plate in the category colour (4 to 7)
    COLOUR  white paper and deep ink; category colours for the plates; a ribbon of all of history on top
    TYPE    Fredoka for titles, Nunito for reading
    LAYOUT  laptop: plate left, story right, big Back and Next below; phone: plate, story, pager pinned to the bottom */
@@ -228,6 +228,49 @@ body.lv-little .spread:not(.lost) .label { display: none; }
   .brand svg { width: 32px; height: 28px; }
   .levels a { font-size: 12px; padding: 6px 7px; }
   .tocbtn { padding: 6px 10px; font-size: 13px; }
+  .pager { gap: 8px; }
+  .pager button { padding: 8px 14px; gap: 6px; }
+  .pager .count { font-size: 14px; }
+}
+
+/* paintings in the 8 to 12 book: as large as the screen allows, with the date on the lower edge and a caption below */
+body.lv-kids { --top: 126px; --foot: 80px; --cap: 98px; } /* header and ribbon, pager, room for date and caption */
+body.lv-kids main { max-width: 1360px; }
+body.lv-kids .spread { grid-template-columns: minmax(0, min(54%, max(320px, calc(100svh - var(--top) - var(--foot) - var(--cap))))) minmax(0, 1fr); gap: 48px; }
+.painting { position: sticky; top: calc(var(--top) - 8px); margin: 0; }
+.painting .canvas { position: relative; }
+.painting img, .cover .front, .toc .pic { display: block; background: color-mix(in srgb, var(--c, var(--ink)) 16%, var(--paper)); }
+.painting img, .cover .front { width: 100%; height: auto; aspect-ratio: 1; border-radius: 32px; }
+.painting .when { position: absolute; left: 22px; bottom: -14px; }
+.painting figcaption { margin-top: 12px; padding: 0 6px; font-size: 15px; line-height: 1.42; color: var(--ink-2); }
+.painting .canvas:has(.when) + figcaption { margin-top: 24px; }
+body.lv-kids .cover { grid-template-columns: minmax(0, min(54%, max(320px, calc(100svh - var(--top) - var(--foot) - 28px)))) minmax(0, 1fr); }
+body.lv-kids .toc .card { overflow: hidden; }
+.toc .pic { margin: -18px -20px 16px; aspect-ratio: 16 / 9; overflow: hidden; }
+.toc .pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 72%; }
+@media (min-width: 861px) and (max-height: 800px) { /* short laptop screens: slimmer bars, larger picture */
+  body.lv-kids { --top: 116px; --foot: 64px; --cap: 102px; }
+  body.lv-kids main { padding-top: 18px; }
+  body.lv-kids .pager { padding-top: 8px; padding-bottom: 8px; }
+  body.lv-kids .pager button { min-height: 46px; }
+  .painting figcaption { font-size: 14px; line-height: 1.35; }
+  .painting .canvas:has(.when) + figcaption { margin-top: 20px; }
+  body.lv-kids .cover { min-height: 0; }
+  body.lv-kids .cover h1 { font-size: 60px; }
+  body.lv-kids .cover .sub { font-size: 19px; margin-top: 12px; }
+  body.lv-kids .cover .note { font-size: 15px; margin-top: 12px; }
+  body.lv-kids .cover .btns { margin-top: 18px; }
+}
+@media (max-width: 860px) {
+  body.lv-kids .spread, body.lv-kids .cover { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .painting { position: relative; top: 0; }
+  .painting, .cover .front { width: 100%; max-width: max(320px, 64svh); justify-self: center; }
+}
+@media (max-width: 600px) {
+  .painting img, .cover .front { border-radius: 24px; }
+  .painting .when { left: 16px; bottom: -12px; }
+  .painting figcaption { font-size: 14.5px; }
+  .painting .canvas:has(.when) + figcaption { margin-top: 20px; }
 }
 
 /* photographs on adult pages */

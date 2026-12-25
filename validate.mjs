@@ -1,11 +1,11 @@
-// Checks the dataset: node validate.mjs
-import { readFileSync } from 'node:fs';
+// Checks the dataset, and the pictures of the 8 to 12 book: node validate.mjs
+import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const src = readFileSync(new URL('./data.js', import.meta.url), 'utf8');
 const ctx = { window: {} };
 vm.runInNewContext(src, ctx);
-const { now, cats, techs, ages, losses, unknownIds } = ctx.window.INVENTIONS;
+const { now, cats, techs, ages, losses, human, unknownIds } = ctx.window.INVENTIONS;
 const catIds = new Set(cats.map(c => c.id));
 const ids = new Set();
 let errors = 0;
@@ -59,5 +59,16 @@ const events = techs.filter(t => t.kind === 'event');
 console.log(`${techs.length - events.length} technologies with usage lines and ${events.length} discoveries in ${cats.length} categories`);
 console.log(`${techs.filter(t => t.key).length} milestones, ${techs.filter(t => t.shift).length} mental shifts, ${techs.filter(t => t.on && t.on.length).length} with prerequisites, ${(losses || []).length} losses`);
 for (const c of cats) console.log(`  ${c.name}: ${techs.filter(t => t.cat === c.id).length}`);
+// every page of the 8 to 12 book needs a painting and a caption (node paint/render.mjs makes them)
+vm.runInNewContext(readFileSync(new URL('./story/pictures/pictures.js', import.meta.url), 'utf8'), ctx);
+const pictures = ctx.window.PICTURES;
+const chapters = [...readFileSync(new URL('./story/text/kids-a.js', import.meta.url), 'utf8').concat(readFileSync(new URL('./story/text/kids-b.js', import.meta.url), 'utf8')).matchAll(/^@(chapter-\d+)/gm)].map(m => m[1]);
+const pages = ['cover', ...chapters, ...human.map((h, i) => i ? 'sapiens' : 'homo'), ...techs.map(t => t.id), ...losses.map(l => 'lost-' + l.id), 'the-end'];
+for (const id of pages) {
+  if (!pictures[id] || pictures[id].length < 40) { errors++; console.error(`✗ ${id}: the picture has no caption`); }
+  if (!existsSync(new URL(`./story/pictures/${id}.webp`, import.meta.url))) { errors++; console.error(`✗ ${id}: no picture in story/pictures`); }
+}
+for (const id of Object.keys(pictures)) if (!pages.includes(id)) { errors++; console.error(`✗ picture ${id} belongs to no page`); }
+console.log(`${pages.length} pictures for ages 8 to 12`);
 if (errors) { console.error(`${errors} problem(s)`); process.exit(1); }
 console.log('OK');

@@ -31,22 +31,24 @@ The same history told as a book, one page per invention in time order, at three 
 
 - **197 pages**: a cover, contents, nine chapters by age (from "Before people like us" to "The Information Age"), every technology and discovery in the dataset, the two human milestones, the twelve times know-how was lost, and an ending.
 - **Ages 4 to 7** (`story/little/`): a big picture, two or three sentences to read aloud, and a "Let's talk" question on every page, with simpler chapter and page titles.
-- **Ages 8 to 12** (the home page, `index.html`): a short story, a "Wow!" fact, the big idea for mental shifts, how many people use it today, and links to what it was built on and what it led to.
+- **Ages 8 to 12** (the home page, `index.html`): a painting of the moment with a caption, a short story, a "Wow!" fact, the big idea for mental shifts, how many people use it today, and links to what it was built on and what it led to.
 - **Adults** (`story/adults/`): about 100 to 250 words per page on the evidence, how it spread, open debates and the cumulative-culture angle, a "Worth knowing" note, what the chart's line measures with a link to it, and sources on every page.
 - **Photographs (adults)**: every adult page shows a photograph, most of them of a real object, such as the Rosetta Stone, a 3,500-year-old Egyptian loaf or Niépce's first photograph, instead of the drawing. Images come from museum open-access collections (the Metropolitan Museum of Art, the Cleveland Museum of Art and the Art Institute of Chicago) and from Wikimedia Commons. Only public-domain, CC0 and Creative Commons images are used, never "non-commercial" ones; each photo carries its caption, credit, licence and a link to its source record. Pages about early humans show the sites and tools rather than human remains, and pages about ideas show an iconic moment or person instead. Photos are listed in `story/photos/photos.js`, with web-sized copies in `story/photos/`.
+- **Paintings (ages 8 to 12)**: 196 pictures, one for every invention, discovery, human milestone and loss, plus the chapter openers, the cover and the ending. Each shows the place and time on its page, with children taking part wherever they can. The people and scenes are imagined, not portraits. The pictures are painted by code: `paint/kit/` is a small paint engine (light, texture, people, animals, buildings), `paint/scenes/` holds one scene per page, and `node paint/render.mjs` paints them into `story/pictures/` together with `pictures.js`, the list of captions. Add page ids to repaint only those (`node paint/render.mjs sail wheel`), and `--index 1` to refresh the captions as well. Painting needs Node and Playwright with Chromium; the site itself does not.
 - Turn pages with the Back and Next buttons, the arrow keys or a swipe. The ribbon at the top shows where you are in history, and each level remembers the last page read.
 
-Text lives in `story/text/`: `little-a.js` and `little-b.js`, `kids-a.js` and `kids-b.js`, and `adults-1.js` to `adults-5.js`. The format is simple: `@page-id`, then paragraphs, then lines starting `!` (Wow fact / worth knowing), `*` (big idea), `=` (today), `>` (who made it), `#` (title), `?` (question to talk about) or `^` (a source). `story/art.js` draws every picture from one small kit of shapes; `story/story.js` builds the pages from `data.js`.
+Text lives in `story/text/`: `little-a.js` and `little-b.js`, `kids-a.js` and `kids-b.js`, and `adults-1.js` to `adults-5.js`. The format is simple: `@page-id`, then paragraphs, then lines starting `!` (Wow fact / worth knowing), `*` (big idea), `=` (today), `>` (who made it), `#` (title), `?` (question to talk about) or `^` (a source). `story/art.js` draws the pictures of the 4 to 7 book, and the chapter openers and last page of the adult book, from one small kit of shapes; `story/story.js` builds the pages from `data.js`.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The home page: the book for ages 8 to 12 |
-| `story/` | The rest of the book: `little/` and `adults/` (the other levels), `story.css`, `story.js` (book engine), `art.js` (illustrations), `text/` (all text), `photos/` (adult photographs), share images; `story/index.html` redirects old links to the home page |
+| `story/` | The rest of the book: `little/` and `adults/` (the other levels), `story.css`, `story.js` (book engine), `art.js` (drawings), `pictures/` (paintings for ages 8 to 12), `text/` (all text), `photos/` (adult photographs), share images; `story/index.html` redirects old links to the home page |
 | `chart/` | The chart: `index.html` (page structure and the method text), `styles.css` (layout and light/dark themes), `app.js` (charts and interaction, vanilla JS, canvas and SVG, no dependencies), `og.png` (link-preview image) |
 | `data.js` | The dataset shared by the book and the chart: categories, and per technology the first evidence, site, confidence, adoption anchor points and description |
-| `validate.mjs` | Checks the dataset: `node validate.mjs` |
+| `paint/` | The paint engine and the scenes behind the pictures of the 8 to 12 book |
+| `validate.mjs` | Checks the dataset and that every page of the 8 to 12 book has its picture: `node validate.mjs` |
 | `logo.svg` | The logo |
 
 ## Running

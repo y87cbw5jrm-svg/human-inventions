@@ -237,11 +237,17 @@ function fig(o) {
   const low = Math.max(aN[1] + .036 * h, aF[1] + .036 * h, kN[1] + .036 * h, kF[1] + .036 * h, .074 * h * B), dx = o.x || 0, dy = (o.y || 0) - low;
   // tN / tF: a point the near / far hand must reach; the elbow drops unless bN / bF is -1
   const ik = (s, t, b, sd) => { const X = (t[0] - s[0] - dx) * (FR ? sd : dir), Y = t[1] - s[1] - dy, a = Q.ua * h, f = Q.fa * h + Q.hn * h * .52, q = clamp(Math.hypot(X, Y), Math.abs(a - f) + 1, a + f - .5), m = Math.atan2(X, Y), up2 = m - b * Math.acos(clamp((a * a + q * q - f * f) / (2 * a * q), -1, 1)), ex = Math.sin(up2) * a, ey = Math.cos(up2) * a; return [up2 / D2R, Math.atan2(Math.sin(m) * q - ex, Math.cos(m) * q - ey) / D2R]; };
-  if (o.tN) ps.aN = ik(sN, o.tN, o.bN || 1, 1); if (o.tF) ps.aF = ik(sF, o.tF, o.bF || 1, -1);
+  const aN0 = ps.aN, aF0 = ps.aF; if (o.tN) ps.aN = ik(sN, o.tN, o.bN || 1, 1); if (o.tF) ps.aF = ik(sF, o.tF, o.bF || 1, -1);
   const eN = add(sN, V2(ps.aN[0], Q.ua * h, 1)), wN = add(eN, V2(ps.aN[1], Q.fa * h, 1)), eF = add(sF, V2(ps.aF[0], Q.ua * h, -1)), wF = add(eF, V2(ps.aF[1], Q.fa * h, -1));
   const J = { pel, nk, hd, sN, sF, eN, wN, eF, wF, hN, hF, kN, aN, kF, aF }; Object.values(J).forEach(p => { p[0] += dx; p[1] += dy; });
   const u = h, sk = o.sk || SK.m2, bare = o.bodyc || sk, top = o.top, skirt = o.skirt, legs = o.legs, hs = Q.hn * h, ang = a => (FR ? a : a);
   J.gN = add(J.wN, V2(ps.aN[1], hs * .52, 1)); J.gF = add(J.wF, V2(ps.aF[1], hs * .52, -1)); J.top = [J.hd[0], J.hd[1] - Q.hd * h * .6]; J.mouth = add(J.hd, [dir * Q.hd * h * .3, Q.hd * h * .3]);
+  // keep faces clear: a near arm that would cross the face changes places with the far arm; if both are up it rises beside the head (cover: 1 leaves it)
+  const sw = o.sw || 0; if (!FR && !o.cover && sw < 2) {
+    const r = Q.hd * h * .5, fx = J.hd[0] + dir * r * .34, fy = J.hd[1] + r * .12, near = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], t = clamp(((fx - a[0]) * x + (fy - a[1]) * y) / (x * x + y * y || 1), 0, 1); return Math.hypot(fx - a[0] - t * x, fy - a[1] - t * y); };
+    if (Math.min(near(J.eN, J.wN), near(J.wN, J.gN)) < r * .6) return fig(sw ? { ...o, tN: null, aN: [186, 196], sw: 3 } : { ...o, aN: aF0, aF: aN0, tN: o.tF, tF: o.tN, bN: o.bF, bF: o.bN, pN: o.pF, pF: o.pN, hkN: o.hkF, hkF: o.hkN, underN: o.underF, underF: o.underN, sw: 1 });
+  }
+  const view = () => { if (!(sw & 1)) return J; const q = { ...J }; for (const k of ['s', 'e', 'w', 'g']) { q[k + 'N'] = J[k + 'F']; q[k + 'F'] = J[k + 'N']; } return q; }; // the scene still finds the hand it asked for
   const lens = (a, k, n, t) => t <= .5 ? lerpP(a, k, t * 2) : lerpP(k, n, t * 2 - 1);
   const skH = lerp(.34, .75, smooth(.3, .72, lab(bare)[0]));
   const HS = Q.hd * h / 100, HO = Object.assign({}, o, { sk, v });
@@ -324,16 +330,16 @@ function fig(o) {
   const all = () => {
     if (v !== 'b') { drawBack(); cloak(false); }
     if (!FR) arm(J.sF, J.eF, J.wF, ps.aF[1], true, -1);
-    if (o.mid) o.mid(J);                                   // something between the far arm and the body
+    if (o.mid) o.mid(view());                                   // something between the far arm and the body
     leg(J.hF, J.kF, J.aF, true, -1, ps.lF[1]); leg(J.hN, J.kN, J.aN, false, 1, ps.lN[1]);
     torso(); over(); if (v !== 'b') cloak(true);
-    if (o.front) o.front(J);                               // something in front of the body, behind the near arm
+    if (o.front) o.front(view());                               // something in front of the body, behind the near arm
     if (v === 'b') { arm(J.sF, J.eF, J.wF, ps.aF[1], false, -1); arm(J.sN, J.eN, J.wN, ps.aN[1], false, 1); cloak(false); cloak(true); drawHead(); return; }
     if (o.handsUnder) { arm(J.sN, J.eN, J.wN, ps.aN[1], false, 1); if (FR) arm(J.sF, J.eF, J.wF, ps.aF[1], true, -1); drawHead(); }
     else { drawHead(); if (FR) arm(J.sF, J.eF, J.wF, ps.aF[1], true, -1); arm(J.sN, J.eN, J.wN, ps.aN[1], false, 1); }
   };
   if (o.cast) G({ raw: 1, cast: Object.assign({ y: o.y || 0 }, o.cast === 1 ? {} : o.cast) }, all); else { if (o.sh !== 0) shadow((o.x || 0) + (J.aN[0] + J.aF[0] + J.kN[0] + J.kF[0] - 4 * dx) / 4, (o.y || 0) - .004 * h, .15 * h, .03 * h, o.sh || .45); all(); }
-  return J;
+  return view();
 }
 /* a very small distant person: a few brush marks */
 function baby(x, y, s, d = 1, o = {}) { at(x, y, [d * s, s], o.rot || 0, () => { G({ s: .45, r: .28 }, () => { P(hull([[-20, 0, 32], [10, 6, 34], [66, 16, 18]]), o.c || '#e9d7b0'); L('M-34 24Q10 44 70 26M-6 -24Q20 10 14 36', dk(o.c || '#e9d7b0', .2), 3, { op: .6 }); }); at(-34, -20, .42, o.nod == null ? -14 : o.nod, () => head({ sk: o.sk || SK.m2, hair: o.hair || 'short', hc: o.hc || HC.black, e: o.e || 'sleep', v: o.v || 'q' })); }); }

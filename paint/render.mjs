@@ -9,9 +9,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
-const HERE = dirname(fileURLToPath(import.meta.url)), OUT = join(HERE, '..', 'story', 'pictures');
+const HERE = dirname(fileURLToPath(import.meta.url)), SITE = join(HERE, '..', 'story', 'pictures');
 const args = process.argv.slice(2), opt = {}; const ids = [];
 for (let i = 0; i < args.length; i++) { if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[++i]; else ids.push(args[i]); }
+const OUT = opt.out ? resolve(opt.out) : SITE;
 const kit = ['engine', 'people', 'nature', 'animals', 'things'].map(n => join(HERE, 'kit', n + '.js')).filter(existsSync);
 const extra = opt.extra ? opt.extra.split(',').map(f => resolve(f)) : [];
 const scenes = readdirSync(join(HERE, 'scenes')).filter(f => f.endsWith('.js')).sort().map(f => join(HERE, 'scenes', f));
